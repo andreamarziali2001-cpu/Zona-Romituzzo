@@ -1,11 +1,10 @@
-// Autoradio: quattro stazioni con musica originale generata sul momento e notizie inventate, più le canzoni di chi gioca.
+// Autoradio: quattro stazioni con musica originale generata sul momento, più le canzoni di chi gioca.
 const STA = [
   { n: 'Staggia Trap', f: '89.3', bpm: 140, key: 45, bars: 4, prog: [0, 0, 5, 3], minor: 1 },
   { n: 'Valdelsa Rock', f: '98.4', bpm: 132, key: 40, bars: 4, prog: [0, 3, 5, 6], minor: 1 },
   { n: 'Bernino Dance', f: '103.7', bpm: 126, key: 45, bars: 4, prog: [0, 5, 2, 6], minor: 1 },
   { n: 'Liscio Chianti', f: '107.1', bpm: 178, key: 48, bars: 8, prog: [0, 0, 4, 4, 4, 4, 0, 0], minor: 0, three: 1 },
   { n: 'Radio Bastoni', f: 'le tue canzoni', own: 1 }, { n: 'Radio spenta', f: '', off: 1 }];
-const NEWS = ['Notiziario: chiuso per nebbia il cavalcavia Nenni. In realtà la nebbia era un barbecue.', 'Traffico: coda in via Senese. Un treruote ha perso il carico di damigiane.', 'Meteo: domani sole, tranne sopra il parcheggio del Bernino, dove piovono multe.', 'Cronaca: rubato un motorino al Romituzzo. Il ladro lo ha riportato, consumava troppo.', 'Sport: la partita di domenica è finita due a due. I tifosi sette a cinque.', 'Cultura: ritrovato un affresco dietro una caldaia. Vale più dell’appartamento.'];
 const RAD = { i: 0, ac: null, on: false, t: 0, s: 0, bus: null, mute: false, next: 26, songs: [], cur: 0, el: null, extra: [], say: () => 0 };
 { const R = RAD, F = m => 440 * Math.pow(2, (m - 69) / 12), MIN = [0, 2, 3, 5, 7, 8, 10], MAJ = [0, 2, 4, 5, 7, 9, 11]; let nz, dist, S;
   const seed = n => { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
@@ -26,7 +25,7 @@ const RAD = { i: 0, ac: null, on: false, t: 0, s: 0, bus: null, mute: false, nex
   R.song = d => { if (!R.songs.length) return; R.cur = (R.cur + d + R.songs.length) % R.songs.length; const q = R.songs[R.cur]; q.u = q.u || URL.createObjectURL(q.b); R.el.src = q.u; R.el.play().catch(() => 0); };
   R.upd = () => { if (!R.ac) return; const s = STA[R.i], a = R.on && !R.mute; R.bus.gain.setTargetAtTime(a && !s.own && !s.off ? .62 : 0, R.ac.currentTime, .08); if (a && s.own && R.songs.length) { if (R.el.paused) R.el.src ? R.el.play().catch(() => 0) : R.song(0); R.el.volume = .75; } else R.el.pause(); };
   R.talk = x => { R.say(x); try { if (!window.speechSynthesis || R.mute) return; const u = new SpeechSynthesisUtterance(x); u.lang = 'it-IT'; u.rate = 1.06; u.volume = .9; const e = () => R.duck.gain.setTargetAtTime(1, R.ac.currentTime, .3); u.onend = u.onerror = e; R.duck.gain.setTargetAtTime(.22, R.ac.currentTime, .15); setTimeout(e, 11000); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { } };
-  R.tick = (dt, on) => { if (!R.ac) return; if (on !== R.on) { R.on = on; if (on) { R.t = R.ac.currentTime + .1; if (!S) fresh(); } else try { speechSynthesis.cancel(); } catch (e) { } R.upd(); } const s = STA[R.i]; if (!on || R.mute || s.off || s.own) return; const sx = 60 / s.bpm / (s.three ? 2 : 4); if (R.t < R.ac.currentTime - .3) R.t = R.ac.currentTime + .05; while (R.t < R.ac.currentTime + .16) { step(s, R.s, R.t, sx); R.s++; R.t += sx; if (R.s % ((s.three ? 6 : 16) * 48) === 0) fresh(); } R.next -= dt; if (R.next < 0) { R.next = 45 + Math.random() * 40; R.talk(R.extra.length ? R.extra.shift() : NEWS[Math.floor(Math.random() * NEWS.length)]); } };
+  R.tick = (dt, on) => { if (!R.ac) return; if (on !== R.on) { R.on = on; if (on) { R.t = R.ac.currentTime + .1; if (!S) fresh(); } else try { speechSynthesis.cancel(); } catch (e) { } R.upd(); } const s = STA[R.i]; if (!on || R.mute || s.off || s.own) return; const sx = 60 / s.bpm / (s.three ? 2 : 4); if (R.t < R.ac.currentTime - .3) R.t = R.ac.currentTime + .05; while (R.t < R.ac.currentTime + .16) { step(s, R.s, R.t, sx); R.s++; R.t += sx; if (R.s % ((s.three ? 6 : 16) * 48) === 0) fresh(); } };
   // canzoni di chi gioca: restano nel browser di questo telefono
   const db = () => new Promise((ok, no) => { const q = indexedDB.open('zona-romituzzo', 1); q.onupgradeneeded = () => q.result.createObjectStore('songs', { autoIncrement: true }); q.onsuccess = () => ok(q.result); q.onerror = no; });
   R.load = async () => { try { const d = await db(), q = d.transaction('songs').objectStore('songs').getAll(); q.onsuccess = () => { R.songs = q.result.map(x => ({ n: x.n, b: x.b })); }; } catch (e) { } };
