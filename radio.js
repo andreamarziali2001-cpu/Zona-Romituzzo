@@ -1,11 +1,11 @@
-// Autoradio: quattro stazioni con musica originale generata sul momento, notizie e pubblicità inventate, più le canzoni di chi gioca.
+// Autoradio: quattro stazioni con musica originale generata sul momento e notizie inventate, più le canzoni di chi gioca.
 const STA = [
   { n: 'Staggia Trap', f: '89.3', bpm: 140, key: 45, bars: 4, prog: [0, 0, 5, 3], minor: 1 },
   { n: 'Valdelsa Rock', f: '98.4', bpm: 132, key: 40, bars: 4, prog: [0, 3, 5, 6], minor: 1 },
   { n: 'Bernino Dance', f: '103.7', bpm: 126, key: 45, bars: 4, prog: [0, 5, 2, 6], minor: 1 },
   { n: 'Liscio Chianti', f: '107.1', bpm: 178, key: 48, bars: 8, prog: [0, 0, 4, 4, 4, 4, 0, 0], minor: 0, three: 1 },
   { n: 'Radio Bastoni', f: 'le tue canzoni', own: 1 }, { n: 'Radio spenta', f: '', off: 1 }];
-const NEWS = ['Notiziario: chiuso per nebbia il cavalcavia Nenni. In realtà la nebbia era un barbecue.', 'Traffico: coda in via Senese. Un treruote ha perso il carico di damigiane.', 'Meteo: domani sole, tranne sopra il parcheggio del Bernino, dove piovono multe.', 'Cronaca: rubato un motorino al Romituzzo. Il ladro lo ha riportato, consumava troppo.', 'Sport: la partita di domenica è finita due a due. I tifosi sette a cinque.', 'Cultura: ritrovato un affresco dietro una caldaia. Vale più dell’appartamento.', 'Pubblicità. Lavanderia Candeggina: entrano sporchi, escono puliti. Anche i vestiti.', 'Pubblicità. Bar Settebello: il caffè è quello che è, ma la compagnia è peggio.', 'Pubblicità. Autolavaggio Bolla: lucidiamo tutto, non facciamo domande.', 'Pubblicità. Pizzeria Da Nessuno: chi ti ha consigliato? Nessuno.', 'Pubblicità. Sala giochi Jackpot: qualcuno vince sempre. Di solito noi.'];
+const NEWS = ['Notiziario: chiuso per nebbia il cavalcavia Nenni. In realtà la nebbia era un barbecue.', 'Traffico: coda in via Senese. Un treruote ha perso il carico di damigiane.', 'Meteo: domani sole, tranne sopra il parcheggio del Bernino, dove piovono multe.', 'Cronaca: rubato un motorino al Romituzzo. Il ladro lo ha riportato, consumava troppo.', 'Sport: la partita di domenica è finita due a due. I tifosi sette a cinque.', 'Cultura: ritrovato un affresco dietro una caldaia. Vale più dell’appartamento.'];
 const RAD = { i: 0, ac: null, on: false, t: 0, s: 0, bus: null, mute: false, next: 26, songs: [], cur: 0, el: null, extra: [], say: () => 0 };
 { const R = RAD, F = m => 440 * Math.pow(2, (m - 69) / 12), MIN = [0, 2, 3, 5, 7, 8, 10], MAJ = [0, 2, 4, 5, 7, 9, 11]; let nz, dist, S;
   const seed = n => { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
