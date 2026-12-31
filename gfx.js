@@ -51,9 +51,9 @@ function facades() {
 
 /* ---------- terreno ---------- */
 function groundMat(m1, m2, org, size) { const m = GX.gmat = new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .38 }), u = GX.gu = { uM1: { value: m1 }, uM2: { value: m2 }, uD: { value: GX.D }, uN: { value: GX.N }, uO: { value: new T.Vector4(org[0], org[1], size[0], size[1]) }, uC: { value: new V3() }, uF: { value: 50 }, uA: { value: FT.asf }, uPv: { value: FT.pav }, uE: { value: FT.erb } };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
+  u.uB = GX.bagn; m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW; uniform sampler2D uM1,uM2,uD,uN,uA,uPv,uE; uniform vec4 uO; uniform vec3 uC; uniform float uF; float gR,gB;`).replace('#include <map_fragment>', `
+varying vec3 vW; uniform sampler2D uM1,uM2,uD,uN,uA,uPv,uE; uniform vec4 uO; uniform vec3 uC; uniform float uF,uB; float gR,gB;`).replace('#include <map_fragment>', `
 vec2 w=vW.xz, q=(w-uO.xy)/uO.zw; q.y=1.-q.y; vec4 m1=texture2D(uM1,q), m2=texture2D(uM2,q);
 vec4 a=texture2D(uD,w*.31), b=texture2D(uD,w*.041);
 #ifdef LOWQ
@@ -84,17 +84,18 @@ vec3 pt=mix(vec3(.045,.12,.03),vec3(.07,.16,.04),step(.5,fract(w.x*.09)))*(.75+.
 vec3 col=mix(field,pv,pave); col=mix(col,grass,grs); col=mix(col,pt,pit);
 float curb=smoothstep(.27,.30,m1.r)*(1.-smoothstep(.44,.47,m1.r))*pave; col=mix(col,vec3(.43,.42,.40)*(.8+.2*pf.g)*mix(.75,1.,smoothstep(.275,.31,m1.r)),curb); col=mix(col,as,road); col*=1.-.45*smoothstep(.44,.48,m1.r)*(1.-smoothstep(.52,.72,m1.r));
 col*=mix(1.,.5,clamp(m2.r*1.25,0.,1.)); float far=smoothstep(uF*.8,uF,distance(vW,uC)); col*=mix(vec3(1.),vec3(.42,.46,.54),smoothstep(.35,.65,m2.g)*far);
-diffuseColor.rgb=col; gR=mix(.95,.74-.2*b.r,road); gB=mix(.55,.3,max(road,pave));`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', `#ifndef LOWQ
+diffuseColor.rgb=col; gR=mix(.95,.74-.2*b.r,road); gB=mix(.55,.3,max(road,pave)); float du=max(road,pave*.75), pz=smoothstep(.5,.66,b.r*.55+a.b*.45)*road; diffuseColor.rgb*=1.-uB*(.18+.27*du); gR=mix(gR,mix(.42,.1,pz),uB*du); gB*=1.-uB*pz*.8;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', `#ifndef LOWQ
 vec3 dn=texture2D(uN,vW.xz*.42).xyz*2.-1.; normal=normalize(normal+(viewMatrix*vec4(dn.x,0.,dn.y,0.)).xyz*gB);
 #endif`); }; return m; }
 
 /* ---------- cielo ---------- */
-function skyMesh() { const m = new T.Mesh(new T.SphereGeometry(5000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uD: { value: GX.D }, uS: { value: GX.sv = GX.sv || SD.clone() }, uNt: GX.nt = GX.nt || { value: 0 }, uT: { value: 0 } }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform sampler2D uD; uniform vec3 uS; uniform float uT,uNt;
+GX.nuv = { value: 0 }; GX.bagn = { value: 0 };
+function skyMesh() { const m = new T.Mesh(new T.SphereGeometry(5000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uD: { value: GX.D }, uS: { value: GX.sv = GX.sv || SD.clone() }, uNt: GX.nt = GX.nt || { value: 0 }, uT: { value: 0 }, uP: GX.nuv }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform sampler2D uD; uniform vec3 uS; uniform float uT,uNt,uP;
 void main(){ vec3 v=normalize(d); float y=max(v.y,0.), s=max(dot(v,uS),0.); vec3 c=mix(vec3(.62,.66,.66),vec3(.34,.52,.76),smoothstep(0.,.22,y)); c=mix(c,vec3(.11,.25,.52),smoothstep(.15,.9,y)); c+=vec3(1.,.62,.28)*pow(s,5.)*.34*(1.-y*.6); c+=vec3(1.,.8,.5)*pow(s,60.)*.7;
 vec2 p=v.xz/(v.y+.14); float n=texture2D(uD,p*.085+uT*.0011).r*.62+texture2D(uD,p*.23-uT*.0016).r*.28+texture2D(uD,p*.7).b*.12; float k=smoothstep(.5,.78,n)*smoothstep(.0,.16,v.y); float lt=texture2D(uD,(p+uS.xz*.35)*.085+uT*.0011).r; vec3 cl=mix(vec3(.5,.53,.6),vec3(1.25,1.12,.95),smoothstep(.72,.3,lt))+vec3(1.,.7,.4)*pow(s,8.)*.6; c=mix(c,cl,k*.86); c+=vec3(14.,11.,7.)*smoothstep(.99955,.9998,dot(v,uS))*(1.-k*.8);
 if(v.y<0.) c=mix(c,vec3(.36,.35,.29),smoothstep(0.,-.12,v.y));
 float low=smoothstep(.42,.05,uS.y); c=mix(c,c*vec3(1.12,.78,.56)+vec3(.42,.16,.03)*(1.-smoothstep(0.,.45,y)),low*(1.-uNt)*.8);
-if(uNt>.01){ vec3 nn=mix(vec3(.045,.06,.105),vec3(.008,.013,.034),smoothstep(0.,.55,y)); nn+=vec3(.10,.055,.02)*pow(1.-y,9.); vec3 sp=v*170.; vec3 ce=floor(sp); float hh=fract(sin(dot(ce,vec3(12.99,78.23,37.7)))*43758.55); vec3 fr=fract(sp)-.5; float st=step(.9935,hh)*smoothstep(.24,.0,length(fr))*smoothstep(.03,.2,v.y); vec3 mo=normalize(vec3(.42,.74,.3)); float md=dot(v,mo); nn+=vec3(1.,.95,.85)*st*(.5+hh*.6)*(1.-k*.9); nn+=vec3(1.5,1.45,1.3)*smoothstep(.99965,.9998,md)+vec3(.10,.12,.17)*pow(max(md,0.),90.); nn=mix(nn,vec3(.05,.058,.085),k*.55); if(v.y<0.) nn=vec3(.02,.025,.035); c=mix(c,nn,uNt); } gl_FragColor=vec4(c,1.);
+if(uNt>.01){ vec3 nn=mix(vec3(.045,.06,.105),vec3(.008,.013,.034),smoothstep(0.,.55,y)); nn+=vec3(.10,.055,.02)*pow(1.-y,9.); vec3 sp=v*170.; vec3 ce=floor(sp); float hh=fract(sin(dot(ce,vec3(12.99,78.23,37.7)))*43758.55); vec3 fr=fract(sp)-.5; float st=step(.9935,hh)*smoothstep(.24,.0,length(fr))*smoothstep(.03,.2,v.y); vec3 mo=normalize(vec3(.42,.74,.3)); float md=dot(v,mo); nn+=vec3(1.,.95,.85)*st*(.5+hh*.6)*(1.-k*.9); nn+=vec3(1.5,1.45,1.3)*smoothstep(.99965,.9998,md)+vec3(.10,.12,.17)*pow(max(md,0.),90.); nn=mix(nn,vec3(.05,.058,.085),k*.55); if(v.y<0.) nn=vec3(.02,.025,.035); c=mix(c,nn,uNt); } if(uP>.001){ vec3 gg=mix(vec3(.46,.51,.55),vec3(.24,.27,.31),smoothstep(0.,.7,y))*(.72+.56*n); c=mix(c,gg*(1.-uNt*.93),uP); } gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }` })); m.renderOrder = -90; m.frustumCulled = false; return m; }
 
